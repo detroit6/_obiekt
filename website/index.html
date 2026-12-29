@@ -30,12 +30,12 @@ button,input,select{font:inherit;color:inherit}
 #roll,#tags{position:absolute;inset:0}.ui>:not(#roll){z-index:1}#tags span{position:absolute;translate:-50%;text-align:center;font-size:13px;line-height:1.2;visibility:hidden}.laid #tags span{visibility:visible}
 #caps{position:absolute;inset:0}.stage:is(.near,[data-view=parts],[data-view=room]) #caps{display:none}#caps p{position:absolute;font-size:14px;line-height:1.35;transition:color .35s}#caps b{font-weight:600}#caps .pale{color:#ededea}#tags,#caps{will-change:transform}
 /* one line: what the wood is made of, and in Parts what to show, how wide and in what order */
-#sift{left:128px;right:240px;top:20px;height:44px;display:flex;align-items:center;gap:22px;pointer-events:auto;overflow-x:auto;scrollbar-width:none;white-space:nowrap}#sift::-webkit-scrollbar{display:none}#sift fieldset{border:0;padding:0;margin:0;display:flex;flex:none}#sift label{padding:12px 7px;cursor:pointer;opacity:.45;transition:opacity .2s}#sift :is(label:has(:checked),label:hover){opacity:1}#sift input{position:absolute;opacity:0;width:1px;height:1px}#sift label:has(:focus-visible){outline:2px solid currentColor;outline-offset:-6px;border-radius:99px}#filters>button{flex:none;border:0;padding:0 7px;opacity:.45}#filters>button:hover{opacity:1}
+#sift{left:128px;right:20px;top:20px;min-height:44px;display:flex;align-items:center;gap:22px;pointer-events:auto;overflow-x:auto;scrollbar-width:none;white-space:nowrap}#sift::-webkit-scrollbar{display:none}#sift fieldset{border:0;padding:0;margin:0;display:flex;flex:none}#sift label{padding:12px 7px;cursor:pointer;opacity:.45;transition:opacity .2s}#sift :is(label:has(:checked),label:hover){opacity:1}#sift input{position:absolute;opacity:0;width:1px;height:1px}#sift label:has(:focus-visible){outline:2px solid currentColor;outline-offset:-6px;border-radius:99px}#filters>button{flex:none;border:0;padding:0 7px;opacity:.45}#filters>button:hover{opacity:1}
 .stage[data-view=room] #sift{display:none}
 /* no boxes behind words. Each letter has a thin rim of paper instead, as things in the drawing do, so it can be read over books */
 #sift span,#filters>button,.say :is(h2,#line,output,.row>a),#act>*{-webkit-text-stroke:4px var(--on);paint-order:stroke fill;padding:2px 4px;width:fit-content;max-width:100%}.stage #sift label,.stage #filters>button{opacity:1}#sift label{padding:0 7px}#sift :is(span,#filters>button){color:color-mix(in srgb,currentColor 66%,var(--on))}#sift#sift :is(:checked+span,label:hover span){color:inherit}#filters>button{height:auto}.stage .say{left:16px}.say .row>a,#act>*{text-decoration:none!important;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat content-box}.say .row{gap:4px}.stage.big .ui>:is(.say,#tools).pale{--on:#2b2b2a}
 /* in Parts the filters slide in from the left */
-#filters{display:flex;align-items:center;gap:22px;flex:0 1 auto;max-width:0;opacity:0;visibility:hidden;margin-right:-22px;overflow-x:auto;scrollbar-width:none;transition:max-width .7s cubic-bezier(.3,.75,.15,1),margin .7s cubic-bezier(.3,.75,.15,1),opacity .35s,visibility .7s}#filters::-webkit-scrollbar{display:none}[data-view=parts] #filters{max-width:980px;opacity:1;visibility:visible;margin-right:0}
+#filters{display:flex;align-items:center;gap:22px;flex:0 1 auto;max-width:0;opacity:0;visibility:hidden;margin-right:-22px;overflow-x:auto;scrollbar-width:none;transition:max-width .7s cubic-bezier(.3,.75,.15,1),margin .7s cubic-bezier(.3,.75,.15,1),opacity .35s,visibility .7s}#filters::-webkit-scrollbar{display:none}[data-view=parts] #filters{max-width:1400px;opacity:1;visibility:visible;margin-right:0;flex-wrap:wrap;overflow:visible;row-gap:0}
 #paints{position:absolute;z-index:3;left:76px;top:68px;width:320px;max-height:min(460px,60svh);padding:14px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);border-radius:20px;display:none;flex-direction:column;gap:10px}#paints.open{display:flex}#paints .top{display:flex;gap:8px}#paints input{flex:1;height:44px;border:1.5px solid var(--ink);border-radius:99px;background:none;padding:0 16px;font-size:16px}#chips{overflow:auto;display:grid;font-size:14px}#chips button{justify-content:flex-start;gap:10px;border:0;padding:0 4px;height:40px;border-radius:8px}#chips i{width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px #0004}
 #room{position:absolute;inset:80px 20px 124px}
 .name{left:16px;top:18px;height:48px}#home{padding:0;border:0;border-radius:0;height:100%;pointer-events:auto;font:400 30px/1 "American Typewriter","Courier Prime","Courier New",Courier,monospace;letter-spacing:-.02em;color:inherit}
@@ -106,12 +106,12 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 /* the plain view of a part: its name, its size large, and one big button */
 #line.dims{font-size:clamp(26px,4.2vw,46px);font-weight:600;line-height:1.1;letter-spacing:-.01em;margin:6px 0 4px;font-variant-numeric:tabular-nums}
 .say #act{gap:0;mask:none}
-.say #act>*{-webkit-text-stroke:0;background:#fafafa;color:#121212;border:1.5px solid #121212;text-decoration:none!important;padding:16px 34px;height:auto;border-radius:16px;font-size:clamp(20px,2.6vw,26px);font-weight:600;line-height:1}
-.say #act button:hover{opacity:.85}
+
+
 /* hidden for now: the install guide (its pictures still show inches). Remove this rule to bring it back */
 a[href="#install"],#guide{display:none!important}
 /* hidden for now: the order guide in the builder ("Przewodnik zamawiania"). Remove this rule to bring it back */
-#b-builder #b-guide{display:none!important}
+
 </style></head><body>
 <main>
 <div id="run"><section class="stage" id="top" aria-label="The wall, live">

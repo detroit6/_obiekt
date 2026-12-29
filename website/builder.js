@@ -771,6 +771,13 @@ const piece = (key, w) => {
 const nameOfPiece = key => KINDS[key]?.n ?? ({ stack: 'Joining key', aligner: 'Aligner', level: 'Level rail', 'hook:pichook': 'Picture hook' })[key] ?? (/^up\d/.test(key) ? `Upright, ${CM(key.slice(2))} cm` : /^dup\d/.test(key) ? `Double upright, ${CM(key.slice(3))} cm` : hookLibrary.find(h => h.bits[0][0] == key.slice(5))?.name ?? 'Hook')
 /* on paper it is always the day's drawing, whatever the wall is drawn in */
 const plainly = (c, f, w, h, a, b) => pictures([[c, () => { const l = K.look; K.look = 'day'; queueMicrotask(() => K.look = l); return f() }, w, h, a, b]])
+async function shopList() {
+  const b = $('guide'); if (b.disabled) return; b.disabled = true
+  try {
+    await (guiding ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'order.js'; s.onload = ok; s.onerror = () => { guiding = null; no(Error('order.js')) }; document.head.append(s) }))
+    if (!opened) return; rest(); await Order.list({ design, names: nameOfPiece, size: `${$('name').textContent}. ${$('line').textContent}.`, back: () => { wake(); b.focus({ preventScroll: true }) } })
+  } catch (e) { console.error(e); say('The list could not load', 'Try again in a moment.') } finally { b.disabled = false }
+}
 async function guide() {
   const b = $('guide'); if (b.disabled) return; b.disabled = true
   try {
@@ -895,7 +902,7 @@ async function start() {
   $('tiles').addEventListener('pointerdown', trayPress); $('tiles').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.skip) place(b.k) }); $('tiles').addEventListener('dragstart', e => e.preventDefault())
   $('tiles').addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { $('tiles').scrollLeft += e.deltaY; e.preventDefault() } }, { passive: false })
   $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tray(+b.dataset.n); $('tabs').children[tab].scrollIntoView({ inline: 'center', block: 'nearest' }) } }
-  $('undo').onclick = undo; $('over').onclick = fresh; $('shut').onclick = () => Builder.close(); $('back').onclick = back; $('guide').onclick = guide
+  $('undo').onclick = undo; $('over').onclick = fresh; $('shut').onclick = () => Builder.close(); $('back').onclick = back; $('guide').onclick = shopList
   $('feet').oninput = e => { photo.feet = +e.target.value; fitPhoto(); wake() }
   $('night').onclick = () => { nightly(!dark); wake() }
   const hush = q => { quiet = q; $('sound').setAttribute('aria-pressed', !q); $('sound').title = $('sound').ariaLabel = q ? 'Sound is off' : 'Sound is on' }; hush(quiet); addEventListener('groma-quiet', e => hush(e.detail))

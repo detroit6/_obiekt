@@ -260,5 +260,44 @@ async function open(a) {
   O ??= await fetch('order.json').then(r => { if (!r.ok) throw Error('order.json ' + r.status); return r.json() }); api = a; if (!box()) build()
   box().hidden = false; box().scrollTop = 0; document.documentElement.classList.add('o-on'); pick.meet = a.design.doubles ? 'One double upright' : 'Two single uprights'; fill(); asks(); a.wall($('wall'), 520, 380); $('back').focus({ preventScroll: true })
 }
-window.Order = { open, close, tally, get on() { return !!box() && !box().hidden }, _: { entry, pack, plain, csv, alone, everything, get T() { return T }, pick, set O(v) { O = v } } }
+/* ---------- the shopping list: what was chosen in the builder, as a plain list ---------- */
+const lbox = () => document.getElementById('b-list')
+let lapi = null
+const L = s => window.L10N?.tr ? window.L10N.tr(s) : s
+function lines(design, names) {
+  const t = tally(design, O, pick, names)
+  return t.parts.map(p => ({ n: p.n, name: p.name, size: p.w && !/cm/.test(p.name) ? bayCm(p.w) + ' cm' : '' })).sort((a, b) => L(a.name).localeCompare(L(b.name), 'pl', { numeric: true }) || parseFloat(a.size) - parseFloat(b.size))
+}
+function paintList() {
+  const rows = lines(lapi.design, lapi.names), total = rows.reduce((s, r) => s + r.n, 0)
+  document.getElementById('l-rows').innerHTML = rows.length
+    ? rows.map(r => `<li><b>${r.n} ×</b><span>${esc(r.name)}</span>${r.size ? `<span class="sz">${r.size}</span>` : ''}</li>`).join('')
+    : '<li><span>Nothing chosen yet.</span></li>'
+  document.getElementById('l-total').innerHTML = rows.length ? `<span>Total</span><b>${total}</b>` : ''
+  document.getElementById('l-size').textContent = lapi.size || ''
+  lbox().dataset.text = rows.map(r => `${r.n} × ${L(r.name)}${r.size ? ', ' + r.size : ''}`).join('\n')
+}
+async function list(a) {
+  O ??= await fetch('order.json').then(r => { if (!r.ok) throw Error('order.json ' + r.status); return r.json() }); lapi = a
+  pick.meet = a.design.doubles ? 'One double upright' : 'Two single uprights'
+  if (!lbox()) {
+    const s = document.createElement('style'); s.textContent = `#b-list{position:absolute;inset:0;z-index:4;grid-area:1/1/3/2;background:#fafafa;color:#121212;overflow:auto;padding:16px 20px 80px;user-select:text;-webkit-user-select:text}
+#b-list .in{max-width:640px;margin:0 auto}#b-list .bar{display:flex;gap:8px;justify-content:space-between}
+#b-list h2{font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.02em;margin:28px 0 6px}#b-list p{margin:0 0 20px}
+#b-list ul{list-style:none;margin:0;padding:0;border-top:1.5px solid #121212}#b-list li{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid #12121226;font-size:17px;font-weight:500}
+#b-list .sz{opacity:.6;margin-left:auto;font-variant-numeric:tabular-nums}#b-list li b{flex:none;min-width:56px;font-weight:600;font-variant-numeric:tabular-nums}
+#b-list .sum{display:flex;gap:14px;padding:14px 0;font-size:19px;font-weight:600}#b-list .sum b{min-width:56px;font-variant-numeric:tabular-nums}
+@media print{html.l-on body>:not(#b-builder),html.l-on #b-builder>:not(#b-list){display:none!important}#b-list{position:static!important;overflow:visible!important}#b-list .bar{display:none}}`; document.head.append(s)
+    const e = document.createElement('div'); e.id = 'b-list'; e.hidden = true
+    e.innerHTML = `<div class="in"><div class="bar"><button type="button" class="pill" id="l-back">Back</button><div style="display:flex;gap:8px"><button type="button" class="pill" id="l-copy">Copy list</button><button type="button" class="pill" id="l-print">Print</button></div></div>
+<h2>Shopping list</h2><p id="l-size"></p><ul id="l-rows"></ul><div class="sum" id="l-total"></div></div>`
+    document.getElementById('b-builder').append(e)
+    document.getElementById('l-back').onclick = closeList
+    document.getElementById('l-print').onclick = () => print()
+    document.getElementById('l-copy').onclick = async ev => { const b = ev.currentTarget; try { await navigator.clipboard.writeText(lbox().dataset.text) } catch { const t = document.createElement('textarea'); t.value = lbox().dataset.text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove() } b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy list', 1600) }
+  }
+  paintList(); lbox().hidden = false; lbox().scrollTop = 0; document.documentElement.classList.add('l-on'); document.getElementById('l-back').focus({ preventScroll: true })
+}
+function closeList() { if (!lbox() || lbox().hidden) return; lbox().hidden = true; document.documentElement.classList.remove('l-on'); lapi.back?.() }
+window.Order = { open, close: () => { closeList(); close() }, list, tally, get on() { return !!box() && !box().hidden || !!lbox() && !lbox().hidden }, _: { entry, pack, plain, csv, alone, everything, get T() { return T }, pick, set O(v) { O = v } } }
 }
