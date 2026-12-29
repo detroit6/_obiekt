@@ -771,11 +771,12 @@ const piece = (key, w) => {
 const nameOfPiece = key => KINDS[key]?.n ?? ({ stack: 'Joining key', aligner: 'Aligner', level: 'Level rail', 'hook:pichook': 'Picture hook' })[key] ?? (/^up\d/.test(key) ? `Upright, ${CM(key.slice(2))} cm` : /^dup\d/.test(key) ? `Double upright, ${CM(key.slice(3))} cm` : hookLibrary.find(h => h.bits[0][0] == key.slice(5))?.name ?? 'Hook')
 /* on paper it is always the day's drawing, whatever the wall is drawn in */
 const plainly = (c, f, w, h, a, b) => pictures([[c, () => { const l = K.look; K.look = 'day'; queueMicrotask(() => K.look = l); return f() }, w, h, a, b]])
+const summary = () => { const B = design.bays; if (!B.length) return null; const a = Math.min(...B.map(b => spanOf(b)[0])), z = Math.max(...B.map(b => spanOf(b)[1])); return { w: Math.round((z - a) / 10), n: B.length, parts: B.reduce((s, b) => s + b.parts.length, 0) } }
 async function shopList() {
   const b = $('guide'); if (b.disabled) return; b.disabled = true
   try {
     await (guiding ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'order.js'; s.onload = ok; s.onerror = () => { guiding = null; no(Error('order.js')) }; document.head.append(s) }))
-    if (!opened) return; rest(); await Order.list({ design, names: nameOfPiece, size: `${$('name').textContent}. ${$('line').textContent}.`, back: () => { wake(); b.focus({ preventScroll: true }) } })
+    if (!opened) return; rest(); await Order.list({ design, names: nameOfPiece, summary: summary(), back: () => { wake(); b.focus({ preventScroll: true }) } })
   } catch (e) { console.error(e); say('The list could not load', 'Try again in a moment.') } finally { b.disabled = false }
 }
 async function guide() {

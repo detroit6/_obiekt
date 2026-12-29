@@ -260,40 +260,56 @@ async function open(a) {
   O ??= await fetch('order.json').then(r => { if (!r.ok) throw Error('order.json ' + r.status); return r.json() }); api = a; if (!box()) build()
   box().hidden = false; box().scrollTop = 0; document.documentElement.classList.add('o-on'); pick.meet = a.design.doubles ? 'One double upright' : 'Two single uprights'; fill(); asks(); a.wall($('wall'), 520, 380); $('back').focus({ preventScroll: true })
 }
-/* ---------- the shopping list: what was chosen in the builder, as a plain list ---------- */
+/* ---------- the shopping list: what was chosen in the builder, laid out as a page of its own ---------- */
 const lbox = () => document.getElementById('b-list')
 let lapi = null
 const L = s => window.L10N?.tr ? window.L10N.tr(s) : s
 function lines(design, names) {
   const t = tally(design, O, pick, names)
-  return t.parts.map(p => ({ n: p.n, name: p.name, size: p.w && !/cm/.test(p.name) ? bayCm(p.w) + ' cm' : '' })).sort((a, b) => L(a.name).localeCompare(L(b.name), 'pl', { numeric: true }) || parseFloat(a.size) - parseFloat(b.size))
+  return t.parts.map(p => ({ n: p.n, name: p.name, size: p.w && !/cm/.test(p.name) ? bayCm(p.w) : '' })).sort((a, b) => L(a.name).localeCompare(L(b.name), 'pl', { numeric: true }) || parseFloat(a.size) - parseFloat(b.size))
 }
+const stamp = () => { const pl = window.L10N?.lang?.() != 'en'; return new Date().toLocaleDateString(pl ? 'pl-PL' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) }
 function paintList() {
-  const rows = lines(lapi.design, lapi.names), total = rows.reduce((s, r) => s + r.n, 0)
+  const rows = lines(lapi.design, lapi.names), total = rows.reduce((s, r) => s + r.n, 0), sum = lapi.summary
   document.getElementById('l-rows').innerHTML = rows.length
-    ? rows.map(r => `<li><b>${r.n} ×</b><span>${esc(r.name)}</span>${r.size ? `<span class="sz">${r.size}</span>` : ''}</li>`).join('')
-    : '<li><span>Nothing chosen yet.</span></li>'
-  document.getElementById('l-total').innerHTML = rows.length ? `<span>Total</span><b>${total}</b>` : ''
-  document.getElementById('l-size').textContent = lapi.size || ''
-  lbox().dataset.text = rows.map(r => `${r.n} × ${L(r.name)}${r.size ? ', ' + r.size : ''}`).join('\n')
+    ? rows.map((r, i) => `<tr><td class="no">${i + 1}</td><td>${esc(r.name)}</td><td class="sz">${r.size ? r.size + ' cm' : '—'}</td><td class="qt">${r.n}</td></tr>`).join('')
+    : '<tr><td colspan="4">Nothing chosen yet.</td></tr>'
+  document.getElementById('l-total').innerHTML = rows.length ? `<td colspan="3">Total</td><td class="qt">${total}</td>` : ''
+  document.getElementById('l-date').textContent = stamp()
+  document.getElementById('l-sum').innerHTML = sum ? `<span>${sum.w} cm wide</span> · <span>${sum.n} ${sum.n == 1 ? 'bay' : 'bays'}, ${sum.parts} ${sum.parts == 1 ? 'part' : 'parts'}</span>` : ''
+  const sep = ';', q = s => `"${String(s).replace(/"/g, '""')}"`
+  lbox().dataset.text = rows.map(r => `${r.n} × ${L(r.name)}${r.size ? ', ' + r.size + ' cm' : ''}`).join('\n')
+  lbox().dataset.csv = '\ufeff' + [[L('Item no.'), L('Item'), L('Dimension, cm'), L('Pieces')], ...rows.map((r, i) => [i + 1, L(r.name), r.size, r.n]), ['', L('Total'), '', total]].map(r => r.map(q).join(sep)).join('\r\n')
 }
 async function list(a) {
   O ??= await fetch('order.json').then(r => { if (!r.ok) throw Error('order.json ' + r.status); return r.json() }); lapi = a
   pick.meet = a.design.doubles ? 'One double upright' : 'Two single uprights'
   if (!lbox()) {
-    const s = document.createElement('style'); s.textContent = `#b-list{position:absolute;inset:0;z-index:4;grid-area:1/1/3/2;background:#fafafa;color:#121212;overflow:auto;padding:16px 20px 80px;user-select:text;-webkit-user-select:text}
-#b-list .in{max-width:640px;margin:0 auto}#b-list .bar{display:flex;gap:8px;justify-content:space-between}
-#b-list h2{font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.02em;margin:28px 0 6px}#b-list p{margin:0 0 20px}
-#b-list ul{list-style:none;margin:0;padding:0;border-top:1.5px solid #121212}#b-list li{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid #12121226;font-size:17px;font-weight:500}
-#b-list .sz{opacity:.6;margin-left:auto;font-variant-numeric:tabular-nums}#b-list li b{flex:none;min-width:56px;font-weight:600;font-variant-numeric:tabular-nums}
-#b-list .sum{display:flex;gap:14px;padding:14px 0;font-size:19px;font-weight:600}#b-list .sum b{min-width:56px;font-variant-numeric:tabular-nums}
-@media print{html.l-on body>:not(#b-builder),html.l-on #b-builder>:not(#b-list){display:none!important}#b-list{position:static!important;overflow:visible!important}#b-list .bar{display:none}}`; document.head.append(s)
+    const s = document.createElement('style'); s.textContent = `#b-list{position:absolute;inset:0;z-index:4;grid-area:1/1/3/2;background:#e9e9e6;color:#121212;overflow:auto;padding:16px 20px 80px;user-select:text;-webkit-user-select:text}
+#b-list .bar{display:flex;gap:8px;justify-content:space-between;max-width:794px;margin:0 auto 16px}
+#b-list .paper{max-width:794px;margin:0 auto;background:#fff;padding:48px 56px 40px;box-shadow:0 1px 3px #0003,0 12px 40px #0002;min-height:520px}
+#b-list .head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #121212;padding-bottom:10px;font-size:14px}
+#b-list .logo{font:400 22px/1 "American Typewriter","Courier Prime","Courier New",Courier,monospace;letter-spacing:-.02em}
+#b-list h2{font-size:30px;line-height:1.1;font-weight:600;letter-spacing:-.02em;margin:28px 0 6px}
+#b-list .meta{margin:0 0 26px;font-size:15px;opacity:.75}#b-list .meta::first-letter{text-transform:uppercase}
+#b-list table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+#b-list th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:8px 10px;border-bottom:1.5px solid #121212}
+#b-list td{padding:10px;border-bottom:1px solid #12121226;font-weight:500}
+#b-list .no{width:44px;opacity:.55}#b-list .sz{width:120px;text-align:right}#b-list .qt{width:84px;text-align:right;font-weight:600}#b-list th:nth-child(n+3){text-align:right}
+#b-list tfoot td{border-top:2px solid #121212;border-bottom:0;font-weight:600;font-size:16px;padding-top:12px}#b-list tfoot td:first-child{text-align:right}
+#b-list .foot{margin-top:40px;font-size:12px;opacity:.55}
+@media(max-width:700px){#b-list{padding:10px 0 60px}#b-list .bar{padding:0 10px}#b-list .paper{padding:24px 16px}#b-list .sz{width:76px}#b-list .qt{width:52px}}
+@media print{html.l-on body>:not(#b-builder),html.l-on #b-builder>:not(#b-list){display:none!important}#b-list{position:static!important;overflow:visible!important;background:#fff!important;padding:0!important}#b-list .bar{display:none}#b-list .paper{box-shadow:none;padding:0;max-width:none;min-height:0}}`; document.head.append(s)
     const e = document.createElement('div'); e.id = 'b-list'; e.hidden = true
-    e.innerHTML = `<div class="in"><div class="bar"><button type="button" class="pill" id="l-back">Back</button><div style="display:flex;gap:8px"><button type="button" class="pill" id="l-copy">Copy list</button><button type="button" class="pill" id="l-print">Print</button></div></div>
-<h2>Shopping list</h2><p id="l-size"></p><ul id="l-rows"></ul><div class="sum" id="l-total"></div></div>`
+    e.innerHTML = `<div class="bar"><button type="button" class="pill" id="l-back">Back</button><div style="display:flex;gap:8px"><button type="button" class="pill" id="l-copy">Copy list</button><button type="button" class="pill" id="l-csv">Download .csv</button><button type="button" class="pill" id="l-print">Print</button></div></div>
+<article class="paper"><div class="head"><span class="logo">_obiekt</span><span id="l-date"></span></div>
+<h2>Shopping list</h2><p class="meta" id="l-sum"></p>
+<table><thead><tr><th>Item no.</th><th>Item</th><th>Dimension, cm</th><th>Pieces</th></tr></thead><tbody id="l-rows"></tbody><tfoot><tr id="l-total"></tr></tfoot></table>
+<p class="foot">Made in _obiekt, an open modular shelving system.</p></article>`
     document.getElementById('b-builder').append(e)
     document.getElementById('l-back').onclick = closeList
     document.getElementById('l-print').onclick = () => print()
+    document.getElementById('l-csv').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lbox().dataset.csv], { type: 'text/csv;charset=utf-8' })); a.download = 'obiekt-lista-zakupow.csv'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) }
     document.getElementById('l-copy').onclick = async ev => { const b = ev.currentTarget; try { await navigator.clipboard.writeText(lbox().dataset.text) } catch { const t = document.createElement('textarea'); t.value = lbox().dataset.text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove() } b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy list', 1600) }
   }
   paintList(); lbox().hidden = false; lbox().scrollTop = 0; document.documentElement.classList.add('l-on'); document.getElementById('l-back').focus({ preventScroll: true })
