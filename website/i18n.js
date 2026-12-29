@@ -153,7 +153,7 @@
   };
   const RULES = [
     [/^(\d+) cm bay$/, 'Pole $1 cm'], [/^(\d+) cm bay, (\d+) cm tall$/, 'Pole $1 cm, wysokość $2 cm'], [/^(\d+) cm uprights\.$/, 'Słupki $1 cm.'],
-    [/^(\d+) cm wide$/, 'szerokość $1 cm'], [/^(\d+) cm from the floor$/, '$1 cm od podłogi'],
+    [/^(\d+) cm wide$/, 'szerokość $1 cm'], [/^(\d+) cm from the floor(\.?)$/, '$1 cm od podłogi$2'],
     [/^Upright, (\d+) cm$/, 'Słupek, $1 cm'], [/^Double upright, (\d+) cm$/, 'Słupek podwójny, $1 cm'],
     [/^Upright, (\d+) cm, back plate$/, 'Słupek, $1 cm, płyta tylna'], [/^Double upright, (\d+) cm, back plate$/, 'Słupek podwójny, $1 cm, płyta tylna'],
     [/^Painted front\. (.*)\. Screen color is approximate\.$/, 'Front malowany. $1. Kolor na ekranie jest przybliżony.'],
