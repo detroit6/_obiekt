@@ -220,7 +220,7 @@ const RZ = -6.15, RAIL_LIGHTS = [
 /* where the light comes from, in the shape's own frame: lines from a to b, and which way: 0 down and back to the wall, 1 up and back, 2 all round */
 const GLOW = { akari: [[[0, 0, 180], [1, 0, 180], 2]], lamp: [[[-60, 75, 170], [60, 75, 170], 0]], washbar: [[[-320, -94, -6], [320, -94, -6], 1]], washbar24: [[[-218, -94, -6], [218, -94, -6], 1]], washbar16: [[[-118, -94, -6], [118, -94, -6], 1]], picbar: [[[-222, -119, 13.7], [222, -119, 13.7], 0]], globebulb: [[[0, -94, 133.7], [1, -94, 133.7], 2]], puck: [[[-10, -51, 15.7], [10, -51, 15.7], 0]], readlens: [[[20, -266, 118], [32, -266, 118], 0]], minilamp: [[[0, 0, 45], [1, 0, 45], 2]], linecover: [[[10, -70, -105], [10, -70, 688], 2]] }
 /* the drawing styles a tap on the cup of pencils goes through, as on the site */
-const STYLES = ['day', 'ink', 'color'], STYLE = { day: 'Blue at night, in color by day.', ink: 'Blue night.', color: 'Color.' }
+const STYLES = ['main', 'day', 'ink', 'color', 'color2'], STYLE = { main: 'Blue.', day: 'Blue at night, in color by day.', ink: 'Blue night.', color: 'Color 1.', color2: 'Color 2.' }
 const isLight = o => o.kind == 'lightshelf' || o.kind in LAMPS || !!o.bits?.some(b => GLOW[b[0]])
 /* light an item up, or put it out */
 const shine = (i, off) => { const f = FILL[i.m]; if (f) i.col = f.col; if (GLOW[i.m]) { i.glow = off ? [] : GLOW[i.m]; i.lamp = off || i.m == 'lamp' ? 0 : 1 } else if (off) i.glow = []; return i }
@@ -423,7 +423,7 @@ function partItems(p, w, out, l) {
   const F = p.w && p.w != w ? fixedFor(p.kind, w) : p.fixed
   F.forEach(b => { const i = bit(b, b[6] ? l.open[b[6][0]] ?? 0 : 0); i.thing = /^cab(flap|glass|track)/.test(b[0]) ? 0 : 1; add(shine(i, p.off), { p, door: b[6]?.[0] }) })
   const rt = tilt ? app(tilt, MID) : MID, gt = { q: tilt, o: [at[0] + MID[0] - rt[0], at[1] + MID[1] - rt[1], at[2] + MID[2] - rt[2]] }, flat = KINDS[p.kind].flat ?? 0
-  for (const [th, x] of seat(p, w)) { const v = show(th.id, {}); if (x == null) { v.seen = 0; continue } const X = v.x ?? x; const from = out.length; for (const b of th.bits) if (!FILL[b[0]]?.only || /color|room/.test(K.look) || K.look == 'day' && K.daylight(photo ? 11.5 : dark ? 21 : hour) > .5) out.push(shine(own({ m: b[0], p: [X + b[1] + v.dx, b[2] + C + v.dy, b[3] + flat + v.dz], R: b[4], dark: b[5], thing: 1, g: gt, size: Math.min(s, v.grow) }, { p, t: th }), th.off)); if (going.has(th.id)) act(th, out.slice(from)) }
+  for (const [th, x] of seat(p, w)) { const v = show(th.id, {}); if (x == null) { v.seen = 0; continue } const X = v.x ?? x; const from = out.length; for (const b of th.bits) if (!FILL[b[0]]?.only || /color|room|main/.test(K.look) || K.look == 'day' && K.daylight(photo ? 11.5 : dark ? 21 : hour) > .5) out.push(shine(own({ m: b[0], p: [X + b[1] + v.dx, b[2] + C + v.dy, b[3] + flat + v.dz], R: b[4], dark: b[5], thing: 1, g: gt, size: Math.min(s, v.grow) }, { p, t: th }), th.off)); if (going.has(th.id)) act(th, out.slice(from)) }
 }
 function build() {
   items = []; owner = new Map
