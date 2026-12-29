@@ -1,4 +1,4 @@
-Groma parts, https://github.com/callil/groma
+_obiekt parts, a fork of Groma by callil, https://github.com/callil/groma (this fork: https://github.com/detroit6/_obiekt)
 Copyright 2026 github.com/callil
 Licensed under CERN-OHL-S v2 (https://ohwr.org/cern_ohl_s_v2.txt). You may make, change and sell these parts. If you pass on a changed design, or things made from it, share its files under the same license.
 No warranty. Nothing here has been load tested.

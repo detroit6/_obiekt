@@ -2,7 +2,7 @@
    Needs wall.js (Wall, Kit) and shapes.json. The markup and CSS are in builder.html.
    Builder.open({layout, hour, onclose}) opens it: layout is a name from LAYOUTS, or nothing for the empty wall with the ways to start in the middle. Builder.close() closes it.
 
-   How a design is kept (mm, x along the wall, z up, 0 is 4 ft from the floor):
+   How a design is kept (mm, x along the wall, z up, 0 is 120 cm from the floor):
    design.bays   {id, x: middle, z: middle, h: 48 24 16, w: 32 24 16, parts}
      part        {id, kind, j: slot, side: for a part on one upright, turned, open: [0 or 1], fixed: what always comes with it, things}
      thing       {id, x, name, bits: [mesh, dx, y, dz, turn, dark], lo, hi, front}
@@ -19,8 +19,8 @@ const rz = a => { const c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, s, c
 let uid = 1; const id = () => uid++
 
 /* ---------- the parts ---------- */
-/* s: shape. n: name. flat: height of the surface things stand on, deep: how far out they may reach. low: stays below 4 ft. only: widths, if not all.
-   min: lowest slot on a 48, 24 and 16 in upright (from chk: hooks must land on the rail, clear of its screws) */
+/* s: shape. n: name. flat: height of the surface things stand on, deep: how far out they may reach. low: stays below 120 cm. only: widths, if not all.
+   min: lowest slot on a 122, 61 and 40 cm upright (from chk: hooks must land on the rail, clear of its screws) */
 const KINDS = {
   twoway: { n: 'Two-way shelf', t: 'Tap to turn it over.', flat: 30.78, deep: 212, min: [-18, -6, -2] },
   slim: { n: 'Slim shelf', flat: 30.68, deep: 112, min: [-19, -7, -3] },
@@ -78,6 +78,7 @@ const TABS = [
   ['Uprights', [['bay', 32, 48], ['bay', 24, 48], ['bay', 16, 48], ['bay', 32, 24], ['bay', 24, 24], ['bay', 24, 16], ['rail']]],
 ]
 /* name, where it is in shapes.json (a number: walls, a name: more, 'hung': the level rail), how far to move it up or down so it stands at a real height */
+const CM = n => ({ 16: 40, 24: 60, 32: 80, 48: 120 })[n] ?? Math.round(n * 2.54)   // inches kept inside the design, shown in centimeters
 const LAYOUTS = [['Desk', 'Desk', -304.8], ['Two-way shelf', 0], ['Kitchen', 'Kitchen'], ['Wine and glasses', 3], ['Books', 'Books'], ['Drawers', 5], ['Listening', 'Listening'], ['Display and ridge', 2], ['Entry', 'Entry'], ['Ash shelf', 1],
   ['Media', 'Media'], ['Step and pots', 4], ['Storage', 'Storage'], ['Bookends', 6], ['Workshop', 'Workshop'], ['Level rail', 'hung'], ['Bedside', 'Bedside', -558.8]]
 
@@ -538,7 +539,7 @@ const save = () => JSON.stringify(design), HAND = 84
 const remember = s => { past.push(s); if (past.length > 80) past.shift(); $('undo').disabled = false }
 let kept = 0; const keep = () => { clearTimeout(kept); kept = setTimeout(() => { try { localStorage.setItem('groma-design', aside && !filled() ? JSON.stringify(aside.d) : save()) } catch { } }, 400) }
 const bayOf = p => design.bays.find(b => b.parts.includes(p)), take = (L, o) => { const i = L.indexOf(o); if (i >= 0) L.splice(i, 1) }
-const describe = (p, b) => { const z = (b.z + p.j * P + UP + (KINDS[p.kind].flat ?? 0) - FLOOR) / P; return `${Math.round(z)} in from the floor` }
+const describe = (p, b) => { const z = (b.z + p.j * P + UP + (KINDS[p.kind].flat ?? 0) - FLOOR) / P; return `${Math.round(z * 2.54)} cm from the floor` }
 /* type: part, thing, bay, rail or hook. o: what is dragged. from: where it came from. grip: from the pointer to its own middle */
 function begin(type, o, sx, sy, isNew) {
   const before = save(); drag = { type, o, before, isNew, x: sx, y: sy, to: null }; hover = null; picked = null
@@ -585,10 +586,10 @@ function movePart(X, Z, off) {
         const h = B.filter(o => o.b == b && Z >= o.z + o.c.lo[2] - 30 && Z <= o.z + o.c.hi[2] + 60).sort((a, c) => Math.abs(a.z - Z) - Math.abs(c.z - Z))[0]
         if (h) { const L2 = slots(p, b, B.filter(o => o != h)), j2 = nearest(L2, h.p.j); if (j2 != null && Math.abs(j2 - h.p.j) <= 5) { d.swap = { p: h.p, b, j: h.p.j }; to = { b, j: j2 } } }
         if (!to && j != null) to = { b, j }
-        if (KINDS[p.kind].low && b.z + want * P > 2 * P && !d.swap) d.why = 'Drawers and crates stay below 4 ft, so you can see in.'
+        if (KINDS[p.kind].low && b.z + want * P > 2 * P && !d.swap) d.why = 'Drawers and crates stay below 120 cm, so you can see in.'
         else if (!to) d.why = 'No room for it here.'
       }
-    } else if (near.length) d.why = `This one needs a ${W_.join(' or ')} in bay.`
+    } else if (near.length) d.why = `This one needs a ${W_.map(CM).join(' or ')} cm bay.`
     if (!to && !near.some(b => W_.includes(b.w)) && !(near.length && Math.abs(X - near[0].x) < near[0].w * 12.7 - 60)) {
       /* open wall: it brings its own uprights */
       const old = design.bays.find(b => b.temp), w = d.w && W_.includes(d.w) ? d.w : W_[0], b = old ?? { id: id(), x: 0, z: 0, h: 48, w, parts: [], temp: 1 }, at = berth(b, X, all.length ? nearest(all.map(b => b.z), 0) : 0)
@@ -640,7 +641,7 @@ function moveHook(X, Z, off) {
 function move(sx, sy) {
   const d = drag, w = under(sx, sy), X = w[0] + d.grip[0], Z = w[1] + d.grip[1], off = sy > trayTop() - 6; d.why = ''
   d.type == 'part' ? movePart(X, Z, off) : d.type == 'thing' ? moveThing(X, Z, off) : d.type == 'hook' ? moveHook(X, Z, off) : moveBay(X, Z, off)
-  $('empty').hidden = true; $('builder').classList.toggle('bin', off); const n = d.type == 'part' ? KINDS[d.o.kind].n : d.type == 'bay' ? `${d.o.w} in bay` : d.type == 'rail' ? 'Level rail' : d.o.name
+  $('empty').hidden = true; $('builder').classList.toggle('bin', off); const n = d.type == 'part' ? KINDS[d.o.kind].n : d.type == 'bay' ? `${CM(d.o.w)} cm bay` : d.type == 'rail' ? 'Level rail' : d.o.name
   say(n, off ? 'Let go to take it off the wall.' : d.why || (d.to ? d.type == 'part' ? describe(d.o, d.to.b) + '.' : d.type == 'bay' ? 'Everything on it comes along.' : ' ' : d.isNew ? 'Bring it to the wall.' : 'Let go to drop it.')); wake()
 }
 function drop() {
@@ -674,11 +675,11 @@ function place(k) {
   } else if (type == 'thing') {
     const L = design.bays.flatMap(b => b.parts.map(p => ({ b, p, f: KINDS[p.kind].flat }))).filter(q => q.f != null && o.front <= KINDS[q.p.kind].deep + 8).sort((a, b) => a.p.things.length - b.p.things.length || b.p.j - a.p.j)
     for (const q of L) { const taken = seat(q.p, q.b.w).filter(s => s[1] != null).map(([t, x]) => [x + t.lo, x + t.hi]), x = room(taken, o, rowEnd(q, o) ?? (taken.length ? 0 : -120), inner(q.b.w)); if (x == null) continue; const c = cellsOf(o.bits.map(b => [b[0], b[1] + x, b[2], b[3] + q.f, b[4]])); if (bodies(new Set([q.p.id])).some(s => meet(c, q.b.x, q.b.z + q.p.j * P, s.c, s.x, s.z))) continue; o.x = x; q.p.things.push(o); const v = show(o.id, {}); v.x = x; v.dy = -160; v.dz = 60; v.land = 1; ok = true; say(o.name, ' '); break }
-    if (!ok) say(o.name, o.rec ? 'It needs a record shelf with 13 in free above it.' : o.front > 225 ? 'It needs a deeper shelf with room on it.' : 'It needs a shelf with room on it.')
+    if (!ok) say(o.name, o.rec ? 'It needs a record shelf with 33 cm free above it.' : o.front > 225 ? 'It needs a deeper shelf with room on it.' : 'It needs a shelf with room on it.')
   } else if (type == 'hook') {
     for (const r of design.rails) { const B = bodies(new Set([r.id])), c = cellsOf(o.bits), f = ((o.x % P) + P) % P; const free = x => !B.some(q => meet(c, r.x + x, r.z - UP, q.c, q.x, q.z)); for (const gap of [2, 0]) for (let n = -23; n < 23 && !ok; n++) { const x = n * P + f; if (!onRail(o, x) || r.z - UP + c.lo[2] < FLOOR) continue; if (free(x) && free(x - gap * P) && free(x + gap * P)) { o.x = x; r.hooks.push(o); show(o.id, { x: r.x + x, y: -260, z: r.z }).land = 1; ok = true } } if (ok) break }
     if (ok) say(o.name, ' '); else say(o.name, 'Drag it to a level rail, or onto the open wall.')
-  } else { const right = Math.max(0, ...design.bays.map(b => spanOf(b)[1])), wide = type == 'rail' ? 609.6 : o.w * 12.7, at = berth(o, design.bays.length ? right + wide + (type == 'rail' ? 60 : 0) : 0, o.z); if (at) { [o.x, o.z] = at; (type == 'rail' ? design.rails : design.bays).push(o); show(o.id, { x: o.x, y: -200, z: o.z }).land = 1; ok = true; say(type == 'rail' ? 'Level rail' : `${o.w} in bay`, `${type == 'rail' ? 48 : o.h} in uprights.`.replace(/^48 in uprights\.$/, type == 'rail' ? 'For hooks.' : '48 in uprights.')) } }
+  } else { const right = Math.max(0, ...design.bays.map(b => spanOf(b)[1])), wide = type == 'rail' ? 609.6 : o.w * 12.7, at = berth(o, design.bays.length ? right + wide + (type == 'rail' ? 60 : 0) : 0, o.z); if (at) { [o.x, o.z] = at; (type == 'rail' ? design.rails : design.bays).push(o); show(o.id, { x: o.x, y: -200, z: o.z }).land = 1; ok = true; say(type == 'rail' ? 'Level rail' : `${CM(o.w)} cm bay`, `${CM(type == 'rail' ? 48 : o.h)} cm uprights.`.replace(/^120 cm uprights\.$/, type == 'rail' ? 'For hooks.' : '120 cm uprights.')) } }
   if (ok) { ways(); remember(before); keep() } wake()
 }
 /* a tap: doors open, drawers slide, the two-way shelf turns over, the rest gives a hop */
@@ -697,7 +698,7 @@ function tap(o) {
       if (j != null && Math.abs(j - p.j) <= 6) { p.j = j; remember(before); keep(); say(k.n, p.turned ? 'Ends up. ' + line : line) } else { p.turned = p.turned ? 0 : 1; nudge(p); say(k.n, 'No room to turn it over here.') }
     } else { nudge(p); say(k.n, line) }
   } else if (o.h) { say(o.h.name, 'Drag it along the rail.'); show(o.h.id, {}).vx = 900 }
-  else if (o.b) say(`${o.b.w} in bay`, `${o.b.h} in uprights. Drag to move it with everything on it.`)
+  else if (o.b) say(`${CM(o.b.w)} cm bay`, `${CM(o.b.h)} cm uprights. Drag to move it with everything on it.`)
   else if (o.r) say('Level rail', 'Drag to move it.')
   wake()
 }
@@ -726,8 +727,8 @@ function ways() { const on = filled(); $('empty').hidden = on; $('again').hidden
 function rest() {
   if (drag) return; clearTimeout(say.t); $('cover').hidden = true; const B = design.bays, n = B.length, parts = B.reduce((a, b) => a + b.parts.length, 0); ways()
   if (!n) { $('name').textContent = design.rails.length ? 'Level rail' : ''; $('line').textContent = ''; return }
-  const a = Math.min(...B.map(b => spanOf(b)[0])), b = Math.max(...B.map(b => spanOf(b)[1])), w = Math.round((b - a) / P), ft = Math.floor(w / 12), rem = w % 12
-  $('name').textContent = `${ft ? ft + ' ft ' : ''}${rem || !ft ? rem + ' in ' : ''}wide`; $('line').textContent = `${n} ${n == 1 ? 'bay' : 'bays'}, ${parts} ${parts == 1 ? 'part' : 'parts'}`
+  const a = Math.min(...B.map(b => spanOf(b)[0])), b = Math.max(...B.map(b => spanOf(b)[1])), w = Math.round((b - a) / 10)
+  $('name').textContent = `${w} cm wide`; $('line').textContent = `${n} ${n == 1 ? 'bay' : 'bays'}, ${parts} ${parts == 1 ? 'part' : 'parts'}`
 }
 /* the height of what is in hand, beside it */
 function tag() { const e = $('tag'), d = drag; if (!d?.to || d.type != 'part') return void (e.hidden = true); const l = live.get(d.o.id), b = d.to.b, p = toScreen([l.x + b.w * 12.7 + 10, 0, l.z + UP + 20]); e.hidden = false; e.textContent = describe(d.o, b).replace(' from the floor', ''); e.style.transform = `translate(${Math.min(p[0], W - 70)}px,${p[1]}px) translateY(-50%)` }
@@ -748,7 +749,7 @@ function itemsOf(k) {
   if (typeof k == 'string' || k[0] == 'thing' || k[0] == 'hook') for (const i of out) i.part = 0
   return out
 }
-const labelOf = k => typeof k == 'string' ? KINDS[k].n : k[0] == 'thing' ? library[k[1]].book ? library[k[1]].name.split(/: |; /)[0] : library[k[1]].name : k[0] == 'hook' ? hookLibrary[k[1]].name : k[0] == 'rail' ? 'Level rail' : `${k[1]} in bay${k[2] == 48 ? '' : `, ${k[2]} in tall`}`
+const labelOf = k => typeof k == 'string' ? KINDS[k].n : k[0] == 'thing' ? library[k[1]].book ? library[k[1]].name.split(/: |; /)[0] : library[k[1]].name : k[0] == 'hook' ? hookLibrary[k[1]].name : k[0] == 'rail' ? 'Level rail' : `${CM(k[1])} cm bay${k[2] == 48 ? '' : `, ${CM(k[2])} cm tall`}`
 /* drawn a few at a time so nothing stutters; what was asked for last comes first */
 let queue = [], drawing = false
 function pictures(list) {
@@ -767,7 +768,7 @@ const piece = (key, w) => {
   if (key.startsWith('hook:')) { const m = key.slice(5), l = RAIL_LIGHTS.find(l => l[1] == m); return (l ? l[2].filter(b => !/hook|photo/.test(b[0])) : [[m, 0, -C, RZ]]).map(b => ({ m: b[0], p: [b[1], b[2], b[3]] })) }
   const out = [], made = /^(drawers|crate|cab|deskends)/.test(key) || LAMPS[key]; partItems({ id: -1, kind: key, side: 0, things: [], open: [], fixed: made ? fixedFor(key, w) : [] }, w, out, { ...still, open: [] }); return out
 }
-const nameOfPiece = key => KINDS[key]?.n ?? ({ stack: 'Joining key', aligner: 'Aligner', level: 'Level rail', 'hook:pichook': 'Picture hook' })[key] ?? (/^up\d/.test(key) ? `Upright, ${key.slice(2)} in` : /^dup\d/.test(key) ? `Double upright, ${key.slice(3)} in` : hookLibrary.find(h => h.bits[0][0] == key.slice(5))?.name ?? 'Hook')
+const nameOfPiece = key => KINDS[key]?.n ?? ({ stack: 'Joining key', aligner: 'Aligner', level: 'Level rail', 'hook:pichook': 'Picture hook' })[key] ?? (/^up\d/.test(key) ? `Upright, ${CM(key.slice(2))} cm` : /^dup\d/.test(key) ? `Double upright, ${CM(key.slice(3))} cm` : hookLibrary.find(h => h.bits[0][0] == key.slice(5))?.name ?? 'Hook')
 /* on paper it is always the day's drawing, whatever the wall is drawn in */
 const plainly = (c, f, w, h, a, b) => pictures([[c, () => { const l = K.look; K.look = 'day'; queueMicrotask(() => K.look = l); return f() }, w, h, a, b]])
 async function guide() {
@@ -807,7 +808,7 @@ function onto(d, steps, look = { yaw: .5, pitch: .24, zoom: 1, px: 0, pz: 0 }, n
 /* ---------- a photo of your own wall ---------- */
 function clearPhoto() { if (photo?.url) URL.revokeObjectURL(photo.url); photo = null; $('photo').removeAttribute('src'); $('builder').classList.remove('has-photo') }
 function showPhoto(p) { photo = p; $('photo').src = p.url; $('builder').classList.add('has-photo') }
-function fitPhoto() { if (!photo) return; const a = photo.w / photo.h, shown = a > W / H ? H * a : W; photo.k = shown / (photo.feet * 304.8); $('feet').value = photo.feet; $('feetout').textContent = `${photo.feet} ft` }
+function fitPhoto() { if (!photo) return; const a = photo.w / photo.h, shown = a > W / H ? H * a : W; photo.k = shown / (photo.feet * 304.8); $('feet').value = photo.feet; $('feetout').textContent = `${Math.round(photo.feet * 30.48)} cm` }
 function usePhoto(file) {
   if (!file) return; const url = URL.createObjectURL(file), m = new Image
   m.onload = () => { const d = filled() ? design : aside?.d ?? photoStart(); clearPhoto(); showPhoto({ url, w: m.naturalWidth, h: m.naturalHeight, feet: 12, x: 0, y: 0, k: .3 }); begin_(d, true); const s = design.bays.map(spanOf), wide = s.length ? Math.max(...s.map(q => q[1])) - Math.min(...s.map(q => q[0])) : 1300, a = photo.w / photo.h, part = Math.min(1, W / H / a); photo.feet = clamp(Math.ceil(wide / 304.8 / part / .82), 12, 30); photo.off = s.length ? (Math.max(...s.map(q => q[1])) + Math.min(...s.map(q => q[0]))) / 2 : 0; fitPhoto(); photo.x = -photo.off * photo.k; say('Your wall', 'Drag the wall to move the shelves. Your photo stays on this device.') }
@@ -879,7 +880,7 @@ function size() { const b = $('live').parentNode; W = b.clientWidth; H = b.clien
 
 /* ---------- open and close ---------- */
 let was = null, ready = null
-function floorShape() {   // black planks, 18 in wide, laid along the wall
+function floorShape() {   // black planks, 46 cm wide, laid along the wall
   const v = [], ix = []; let r = 11; const rnd = () => (r = r * 16807 % 2147483647) / 2147483647
   for (let n = 0; n < 18; n++) for (let x = -9000 - rnd() * 3000; x < 9000;) { const e = x + 3000 + rnd() * 2000, a = v.length / 3, y0 = -n * 457.2, y1 = y0 - 454; for (let q = 0; q < 8; q++) v.push(q & 1 ? e - 3 : x, q & 2 ? y0 : y1, q & 4 ? 0 : -18); for (const i of [0, 2, 1, 1, 2, 3, 4, 5, 6, 5, 7, 6, 0, 1, 4, 1, 5, 4, 2, 6, 3, 3, 6, 7, 0, 4, 2, 2, 4, 6, 1, 3, 5, 3, 7, 5]) ix.push(a + i); x = e }
   return { c: .9, lo: [-12000, -8230, -18], hi: [14000, 0, 0], v: Float32Array.from(v), ix, l: '' }

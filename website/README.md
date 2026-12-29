@@ -1,6 +1,6 @@
-# The Groma website
+# The _obiekt website
 
-The code behind the Groma site: the wall drawn live, every part on its own, and "Design your own". Plain HTML, CSS and JavaScript with WebGL2, and no libraries.
+The code behind the _obiekt site: the wall drawn live, every part on its own, and "Design your own". Plain HTML, CSS and JavaScript with WebGL2, and no libraries.
 
 ## Run it
 
@@ -31,7 +31,8 @@ Then open http://localhost:8000. The build only copies files: the site, plus the
 | `order.js`, `order.json`, `order/` | The order guide for a design: what to have made, what to buy, and a zip of every file. |
 | `needs.json` | What each part needs that is bought, with links. |
 | `models.json` | Which download belongs to which part and width, and whether it is a draft. |
-| `paints.json` | Approximate paint colors. |
+| `paints.json` | RAL Classic colors: name, number and an approximate screen color. |
+| `i18n.js` | Polish and English. The page is written in English; in Polish mode each text is swapped for its entry in this file. PL/EN buttons sit under Sizes. |
 | `guide/` | The install guide, as pictures. |
 | `counts.js` | Counts visits without cookies, only on groma.callil.com. |
 
@@ -41,6 +42,6 @@ Use it, change it, sell it. If you publish a changed version, on a website too, 
 
 The code is under the [GNU AGPL v3](LICENSE), copyright 2026 github.com/callil. The parts have their own license that asks the same, [CERN-OHL-S v2](../LICENSE).
 
-Neither license covers the Groma name and logo, the renders in `room/`, or the works shown on the wall. Those objects, books and records belong to the people named in `objects.json` and `books.json`; the versions here are drawings of them.
+Neither license covers the original Groma name and logo, the renders in `room/`, or the works shown on the wall. Those objects, books and records belong to the people named in `objects.json` and `books.json`; the versions here are drawings of them.
 
-Paint colors come from [paint-color-engine](https://www.npmjs.com/package/paint-color-engine) ([MIT](third-party/paint-color-engine.txt)). They are approximate, and the names belong to Benjamin Moore.
+Paint colors are RAL Classic. RAL publishes no screen values, so the hex codes in `paints.json` are common approximations; check a real RAL sample before you order paint.

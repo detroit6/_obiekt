@@ -7,7 +7,7 @@ How the numbers work:
 - **A third number**, as in 1.1.1, is for small fixes.
 - Each version says below what changed, and which older parts still fit. Check that before mixing parts from two versions.
 
-Every version stays available on the [releases page](https://github.com/callil/groma/releases).
+Every version stays available on the [releases page](https://github.com/detroit6/_obiekt/releases).
 
 ## 1.5 (December 28, 2026)
 

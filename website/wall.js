@@ -16,7 +16,7 @@ let data;const load=()=>data??=fetch('shapes.json').then(r=>r.json())
 
 /* triangles with their normals, and every edge that could ever be a line, with the normals of the faces beside it */
 const points=o=>{const q=new Uint16Array(raw(o.p));return Float32Array.from(q,(x,i)=>o.lo[i%3]+x/65535*(o.hi[i%3]-o.lo[i%3]))}
-/* the end of a long plate, cut off at `at` along axis a, for the parts grid: whole, a 48 in plate is only a stick there. The cut is capped but gets no line, so it reads as going on */
+/* the end of a long plate, cut off at `at` along axis a, for the parts grid: whole, a 120 cm plate is only a stick there. The cut is capped but gets no line, so it reads as going on */
 function crop(o,a,at){const v=points(o),ix=new Uint16Array(raw(o.i)),V=[],I=[],use=new Map,add=(k,p)=>{let j=use.get(k);if(j===undefined){use.set(k,j=V.length/3);V.push(...p)}return j},pt=i=>[v[i*3],v[i*3+1],v[i*3+2]]
   for(let t=0;t<ix.length;t+=3){const T=[ix[t],ix[t+1],ix[t+2]],F=[];T.forEach((i,n)=>{const j=T[(n+1)%3],p=pt(i),q=pt(j),x=p[a]-at,y=q[a]-at;if(x>=0)F.push(add(i,p));if(x>=0!=y>=0){const f=x/(x-y),c=p.map((w,b)=>w+(q[b]-w)*f);c[a]=at;F.push(add(i<j?i+'-'+j:j+'-'+i,c))}});for(let n=2;n<F.length;n++)I.push(F[0],F[n-1],F[n])}
   const b=(a+1)%3,c=(a+2)%3,n=V.length/3;for(const[x,y]of[[0,0],[0,1],[1,1],[1,0]]){const p=[];p[a]=at;p[b]=(x?o.hi:o.lo)[b];p[c]=(y?o.hi:o.lo)[c];V.push(...p)}I.push(n,n+1,n+2,n,n+2,n+3)
@@ -162,10 +162,10 @@ window.Wall=async function(canvas,opt={}){
     const bound=([,,...m])=>{const lo=m.slice(9),hi=m.slice(9);for(let i=0;i<9;i++)m[i]<0?lo[i%3]+=m[i]:hi[i%3]+=m[i];return{lo,hi}},onBook=(n,to)=>{const[c,d,...m]=q.books[n],A=[m.slice(0,3),m.slice(3,6),m.slice(6,9)],p=m.slice(9),mid=[0,1,2].map(a=>p[a]+(A[0][a]+A[1][a]+A[2][a])/2);box(to??bucket(mid[1]<-420?-1:bay(mid[0]),d?'d':'t'),to?A:A,to?[p[0],p[1]-to.y,p[2]-to.z]:p,col[c],[[.12,.86],[.14],[.8,.84],0,[.3,.72]][n*7%5])};q.books.forEach((_,n)=>onBook(n))
     /* one book on its own, to pull out of its row */
     const book=n=>{const{lo,hi}=bound(q.books[n]),t={id:'b'+n,at:[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]]};B.clear();const o=bucket(bay(t.at[0]),q.books[n][1]?'d':'t',t);onBook(n,o);return seal(o)}
-    /* one wide upright where two bays meet, a narrow one at each end: a front plate over a back plate that is 5/32 in narrower on each side */
+    /* one wide upright where two bays meet, a narrow one at each end: a front plate over a back plate that is 0.4 cm narrower on each side */
     const post=(b,x,half,cols,tiers)=>{for(let t=0;t<tiers;t++){const z=q.rail+t*1219.2;box(bucket(b,'u'),[[2*half,0,0],[0,C,0],[0,0,1217.6]],[x-half,-2*C,z-608.8],[1,1,1],0,57);box(bucket(b,'u'),[[2*half-7.94,0,0],[0,C-SLIM,0],[0,0,1217.6]],[x-half+3.97,-C,z-608.8],[1,1,1]);const o=bucket(b,'o');for(const c of cols)for(let j=-22.5;j<23;j++){const at=o.v.length/3;for(const[a,d]of[[-3.6,-6.3],[3.6,-6.3],[3.6,6.3],[-3.6,6.3]]){o.v.push(x+c+a-o.x,-12.9,z+j*P+d);o.c.push(.55,.57,.6)}o.t.push(at,at+1,at+2,at,at+2,at+3)}}}
     bays.forEach(([x0,x1,n],b)=>{const next=bays[b+1];if(!b)post(b,x0+SIDE,11.91,[0],n);if(!next)post(b,x1-SIDE,11.91,[0],n);else if(TWIN&&next[2]==n)post(b,x1,11.91+SIDE,[-SIDE,SIDE],n);else{post(b,x1-SIDE,11.91,[0],n);post(b+1,x1+SIDE,11.91,[0],next[2])}})
-    /* black planks, 18 in wide, laid along the wall (after a floor by John Pawson) */
+    /* black planks, 46 cm wide, laid along the wall (after a floor by John Pawson) */
     {const o=bucket(-1,'f'),[x0,x1,y]=q.floor,W_=457.2;let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647,up_=[0,0,1],no=[0,0,0];box(o,[[x1-x0,0,0],[0,-y,0],[0,0,18]],[x0,y,-19],[1,1,1])
       for(let b=0,n=0;b>y;b-=W_,n++){const f=Math.max(y,b-W_);if(n)EDGE(o,[0,0,.5],[x0,b,0],[x1,b,0],up_,no,1.9,60);for(let x=x0-rnd()*4200;x<x1;){const e=x+3800+rnd()*2200,a=Math.max(x,x0),c=Math.min(e,x1),t=.9+rnd()*.28,at=o.v.length/3;if(c>a){for(const[X,Y]of[[a,b],[c,b],[c,f],[a,f]]){o.v.push(X-o.x,Y,0);o.c.push(t/1.2,t/1.2,t/1.2)}o.t.push(at,at+1,at+2,at,at+2,at+3);if(c<x1)EDGE(o,[0,0,.5],[c,b,0],[c,f,0],up_,no,1.9,60)}x=e}}}
     const seal=o=>{const M=o.e.length/14,E=new Float32Array(o.e),ord=Array.from({length:M},(_,i)=>i).sort((a,b)=>E[b*14+13]-E[a*14+13]),E2=new Float32Array(M*14);ord.forEach((i,n)=>E2.set(E.subarray(i*14,i*14+14),n*14));let R=0;for(let i=0;i<o.v.length;i+=3)R=Math.max(R,Math.hypot(o.v[i],o.v[i+1],o.v[i+2]))
@@ -174,7 +174,7 @@ window.Wall=async function(canvas,opt={}){
       gl.bindVertexArray(m.b);if(M){buf(gl.ARRAY_BUFFER,E2);[3,3,3,3,1,1].reduce((q,s,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,s,gl.FLOAT,false,56,q);gl.vertexAttribDivisor(i,1);return q+s*4},0)}gl.bindVertexArray(null);G[o.n]=m
       return{m:o.n,p:[o.x,o.y,0],z0:o.z,o:o.own,pale:/[frix]/.test(o.k)&&o.b<0,k:o.k,bay:o.b,thing:/[tdicrl]/.test(o.k)?1:0,dark:/[dio]/.test(o.k)?1:o.k=='f'?2:0,only:o.k=='c'?'color':0,f:o.k=='u'?[0,0,1]:/[swf]/.test(o.k)?[1,0,0]:[0,1,0]}};for(const o of B.values())items.push(seal(o))
     /* the parts of the system in it, to point at. Their shapes are kept as hs0, hs1 and so on */
-    const sys=q.sys.map(([name,w,i,x,y,z])=>{D.shapes['hs'+i]=q.shapes[i];const u=src[i].c,p=[x,y,z];return{name,w,m:'hs'+i,at:p,lo:u.lo.map((v,a)=>v+p[a]),hi:u.hi.map((v,a)=>v+p[a])}});for(const[x0,x1,n]of bays)for(const x of[x0+SIDE,x1-SIDE])sys.push({name:'Upright, 48 in',w:32,up:n,at:[x,0,q.rail],lo:[x-12,-13,q.rail-609],hi:[x+12,0,q.rail+(n-.5)*1219]})
+    const sys=q.sys.map(([name,w,i,x,y,z])=>{D.shapes['hs'+i]=q.shapes[i];const u=src[i].c,p=[x,y,z];return{name,w,m:'hs'+i,at:p,lo:u.lo.map((v,a)=>v+p[a]),hi:u.hi.map((v,a)=>v+p[a])}});for(const[x0,x1,n]of bays)for(const x of[x0+SIDE,x1-SIDE])sys.push({name:'Upright, 120 cm',w:32,up:n,at:[x,0,q.rail],lo:[x-12,-13,q.rail-609],hi:[x+12,0,q.rail+(n-.5)*1219]})
     /* lamps that give light after dark: where the bulb is, from the foot of the lamp, and how strong */
     for(const[key,b]of[['tasklamp',[60,-60,330,.9]],['ramulus',[300,-150,960,1]]]){const i=items.find(i=>i.o?.key.startsWith(key)&&i.k!='c');if(i)i.bulb=b}
     {const i=items.find(i=>i.k=='s');if(i&&q.lamps)i.glow=q.lamps.map(l=>l.map(v=>v.map((x,a)=>x-i.p[a]-(a==2?i.z0??0:0))))}
@@ -227,7 +227,7 @@ const SR=[-23.5,-16,-8,0,8,16,23.5],group=(x,z,j)=>({x,z,j,o:[x,-C,z+j*P+C+LIFT]
 /* in Parts the paper is flat and a little darker than the parts, so each one stands off it in every look. flat: 0 on the wall, 1 in Parts */
 const paperAt=(L,flat)=>1-flat*(luma(L)<FLIPS?.26:.17)
 const Kit={paperAt,SIDE,TWIN,daylight,RISE,SET,SPREAD,FLIPS,tone,luma,mul,P,C,LIFT,HW,ISO,view,app,ry,ease,lerp,clamp,
-  /* the back plate is 3/16 in, 1/16 thinner than it was. Everything hung stays where it is drawn, and the plate stands that much off y 0: d is the wide upright with two columns of slots, where two bays meet */
+  /* the back plate is 0.48 cm, 0.16 cm thinner than it was. Everything hung stays where it is drawn, and the plate stands that much off y 0: d is the wide upright with two columns of slots, where two bays meet */
   upright(x,z,lv,h=48,d=''){const s=h==48?'':'s'+h;return[{m:d+'back'+s,p:[x,-SLIM,z]},{m:d+'front'+s,p:[x,-C,z]},...(lv?[]:(h==48?SR:h==24?[-11.5,-4,4,11.5]:[-7.5,0,7.5]).map(k=>({m:'machscrew',p:[x,-2*C,z+k*P]})))]},
   /* all the uprights of a wall: [x, z, height, whose]. Two side by side become one wide one. Gives [pieces, whose] */
   uprights(L,TWIN){const out=[],used=new Set;L.forEach((a,i)=>{if(used.has(i))return;const j=TWIN?L.findIndex((b,j)=>j>i&&!used.has(j)&&a[2]==b[2]&&Math.abs(a[1]-b[1])<.6&&Math.abs(Math.abs(a[0]-b[0])-2*SIDE)<.6):-1;if(j<0)return void out.push([Kit.upright(a[0],a[1],0,a[2]),a[3]]);used.add(j);out.push([Kit.upright((a[0]+L[j][0])/2,a[1],0,a[2],'d'),a[3]])});return out},

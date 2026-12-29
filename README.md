@@ -1,8 +1,10 @@
-# Groma parts
+# _obiekt parts
 
-STEP files (in millimeters) for Groma, an open-source modular shelving system in steel. Any CAD program can open them. See the parts drawn live on the [Groma site](https://groma.callil.com).
+STEP files (in millimeters) for _obiekt, an open-source modular shelving system in steel. Any CAD program can open them. See the parts drawn live on the site (website folder).
 
 **Nothing here has been fabricated or load tested yet.** The files are drawings. Order one piece first, and check it before you hang anything on it.
+
+_obiekt is a fork of [Groma](https://github.com/callil/groma) by callil, under the same licenses. The original is the source of the drawings.
 
 ## Getting parts made
 
@@ -12,15 +14,15 @@ Files that end in `-plain` are the same plates without countersinks, for cutting
 
 ## Changing parts
 
-Questions and problems go in the [issues](https://github.com/callil/groma/issues). Anyone can change these parts and send changes back as a pull request. See [CONTRIBUTING](CONTRIBUTING.md).
+Questions and problems go in the [issues](https://github.com/detroit6/_obiekt/issues). Anyone can change these parts and send changes back as a pull request. See [CONTRIBUTING](CONTRIBUTING.md).
 
-These files are version 1.5. Don't mix them with parts from 1.0. What changed in each version is in the [changelog](CHANGELOG.md), and older versions are on the [releases page](https://github.com/callil/groma/releases). The picture-by-picture story of how it got here is in [iterations](iterations).
+These files are version 1.5. Don't mix them with parts from 1.0. What changed in each version is in the [changelog](CHANGELOG.md), and older versions are on the [releases page](https://github.com/detroit6/_obiekt/releases). The picture-by-picture story of how it got here is in [iterations](iterations).
 
 ## License
 
 Use it, change it, sell it. If you pass on or publish a changed version, share your changes under the same license.
 
-- **Parts:** [CERN-OHL-S v2](LICENSE). It also covers things made from a changed design. Source: https://github.com/callil/groma
+- **Parts:** [CERN-OHL-S v2](LICENSE). It also covers things made from a changed design. Source: https://github.com/detroit6/_obiekt (a fork of https://github.com/callil/groma)
 - **Website code:** [GNU AGPL v3](website/LICENSE), in [website](website).
 
 ## How it fits together
